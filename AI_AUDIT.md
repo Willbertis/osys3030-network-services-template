@@ -116,8 +116,14 @@ The verification script checks service states, listening ports,
 configuration syntax, directory user resolution, storage mounts,
 and network configuration.
 
-A complete deployment recovery test and final end-to-end client
-testing have not yet been completed.
+End-to-end WireGuard connectivity, Samba authentication as Alice,
+and Engineering share write access were successfully tested
+using a home Windows VM.
+
+SNMPv3 authentication was verified locally, and TCP syslog
+collection was verified through a server-side network test.
+
+A complete deployment recovery test has not been completed.
 
 Full verification output: [verification_results.txt](./verification_results.txt)
 

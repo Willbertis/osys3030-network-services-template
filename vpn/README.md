@@ -19,4 +19,9 @@ from the repository.
 - UDP port 51820 listening: PASS
 - Previous successful handshake: PASS
 - Previous data transfer: PASS
-- Current end-to-end client connection: Pending
+- Current end-to-end client connection: PASS
+- School Windows client: 10.100.0.2/32
+- Home Windows VM: 10.100.0.3/32
+- Live WireGuard handshake: PASS
+- Encrypted client connectivity: PASS
+- Engineering Samba access over WireGuard: PASS

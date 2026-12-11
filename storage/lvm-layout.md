@@ -20,3 +20,8 @@
 - Samba service active: PASS
 - SSSD service active: PASS
 - LDAP user resolution (alice): PASS
+- Alice engineers group membership: PASS
+- Samba authentication as Alice: PASS
+- Engineering share access over WireGuard: PASS
+- File creation on Engineering volume: PASS
+- File ownership verified as alice:engineers

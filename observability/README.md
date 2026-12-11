@@ -20,5 +20,7 @@
 - SNMP port 161 listening: PASS
 - Rsyslog service active: PASS
 - Rsyslog port 514 listening: PASS
-- SNMPv3 authenticated query: Pending live test
-- Remote client log forwarding: Pending live test
+- SNMPv3 authenticated query: PASS (localhost)
+- Local system logging: PASS
+- TCP syslog collection: PASS (server-side network test)
+- Remote client log forwarding: Not independently tested
