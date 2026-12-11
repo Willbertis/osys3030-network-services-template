@@ -10,7 +10,7 @@
 ---
 
 ## 1. Appliance Overview
-This Ubuntu Server 24.04 appliance provides network services for an isolated internal network. It uses two network interfaces to connect the school network to a private LAN. The server provides DNS, DHCP, SSH remote access, and firewall services with NAT masquerading to allow internal clients to access external networks.
+This Ubuntu Server 24.04 appliance provides network services for an isolated internal network. It uses two network interfaces to connect the school network to a private LAN. The server provides DNS, DHCP, SSH remote access, and firewall services with NAT masquerading to allow internal clients to access external networks. Phase 2 expands the appliance to provide enterprise web hosting, encrypted communications, centralized user resolution, network storage, monitoring, logging, and VPN access.
 
 * **Operating System:** Ubuntu Server 24.04 LTS (Noble Numbat)
 * **Hostname:** `bertis`
@@ -19,7 +19,13 @@ This Ubuntu Server 24.04 appliance provides network services for an isolated int
   * Recursive & Authoritative DNS (BIND9)
   * Dynamic Host Configuration Protocol (Kea DHCPv4)
   * Secure Remote Administration (OpenSSH)
-
+  * Web Hosting & TLS Encryption (Nginx)
+  * Logical Volume Management (LVM)
+  * Network File Sharing (Samba)
+  * Centralized Directory Services (OpenLDAP / SSSD)
+  * Network Monitoring (SNMPv3)
+  * Centralized Logging (rsyslog)
+  * Encrypted Remote Access (WireGuard)
 ---
 
 ## 2. Network Topology & Interfaces
@@ -56,6 +62,7 @@ This Ubuntu Server 24.04 appliance provides network services for an isolated int
 | :--- | :--- | :--- | :--- |
 | `ens18` | WAN / External | `10.20.1.120/23` | Upstream internet & SSH management |
 | `ens19` | LAN / Internal | `10.101.0.250/24` | Default gateway & service binding for clients |
+| `wg0` | VPN | `10.100.0.1/24` | Encrypted remote client access |
 
 ---
 
@@ -68,6 +75,13 @@ This Ubuntu Server 24.04 appliance provides network services for an isolated int
 | [`dhcp/`](./dhcp/) | Kea DHCPv4 | `kea-dhcp4` | UDP 67 | Scoped dynamic IP lease allocation for LAN |
 | [`fw/`](./fw/) | UFW Firewall & NAT | `ufw` / `iptables` | N/A | State-tracking firewall & packet masquerading |
 | [`scripts/`](./scripts/) | Automation | Bash | N/A | Automated deployment and verification scripts |
+| [`web/`](./web/) | Nginx / TLS | `nginx` | TCP 80, 443, 8080 | Web hosting and encrypted HTTPS |
+| [`storage/`](./storage/) | LVM Storage | LVM | N/A | Logical volumes for Public and Engineering shares |
+| [`storage/`](./storage/) | Samba | `smbd` | TCP 445 | Network file sharing and group-based access |
+| [`storage/`](./storage/) | OpenLDAP / SSSD | `sssd` | Remote TCP 389 | Centralized directory user and group resolution |
+| [`observability/`](./observability/) | SNMPv3 | `snmpd` | UDP 161 | Authenticated and encrypted network monitoring |
+| [`observability/`](./observability/) | Centralized Logging | `rsyslog` | TCP/UDP 514 | Collection and storage of system logs |
+| [`vpn/`](./vpn/) | WireGuard | `wg-quick@wg0` | UDP 51820 | Encrypted remote network access |
 
 ---
 
@@ -124,6 +138,13 @@ Install the packages using:
 sudo apt update
 sudo apt install openssh-server bind9 bind9-utils dnsutils kea-dhcp4-server ufw iptables git -y
 ```
+### Phase 2 Packages
+
+The following packages support the additional enterprise services:
+
+```bash
+sudo apt install nginx openssl lvm2 samba sssd sssd-ldap ldap-utils snmp snmpd rsyslog wireguard -y
+```
 
 ### Network Verification
 
@@ -154,7 +175,17 @@ This appliance includes automated deployment and verification scripts located in
 
 See [`AI_AUDIT.md`](./AI_AUDIT.md) for documentation on how these scripts were generated using AI and audited for accuracy.
 
-The verification script was tested against my existing Ubuntu appliance, with all 24 checks passing. The deployment script passed Bash syntax validation but has not undergone a full recovery test on a fresh installation. The deployment script should be reviewed and tested in a controlled environment before being used on a production system.
+The verification script was expanded during the final capstone to include both Phase 1 and Phase 2 services.
+
+Final verification results (December 11, 2026):
+
+- Total checks: 49
+- Passed: 49
+- Failed: 0
+
+The script verifies service states, listening ports, configuration syntax, LDAP user resolution, storage mounts, firewall rules, NAT, and WireGuard interface availability.
+
+The deployment script passed Bash syntax validation but has not undergone a full recovery test on a fresh installation or been expanded to deploy all Phase 2 services. The verification script does not replace end-to-end client testing.
 
 ---
 
@@ -163,3 +194,16 @@ The verification script was tested against my existing Ubuntu appliance, with al
 * **Audited Classmate:** [Classmate Name] ([GitHub Profile URL / Repo URL])
 * **Classmate Appliance Subnet:** `10.<PartnerID>.0.0/24`
 * **Audit Summary:** [2–3 sentences summarizing your review of your peer's repository, configs, and recovery documentation].
+
+---
+
+## 7. Security and Limitations
+
+- SSH uses key-based authentication with root and password login disabled.
+- Nginx uses a self-signed TLS certificate.
+- Engineering storage access is restricted to the engineers group.
+- SNMPv3 requires authentication and encryption.
+- WireGuard provides encrypted remote network access.
+- Private keys and authentication credentials are excluded or redacted from the repository.
+- LDAP currently operates without TLS in the classroom environment.
+- Live end-to-end client testing is separate from automated server verification.

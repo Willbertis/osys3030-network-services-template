@@ -1,0 +1,76 @@
+============================================================
+  OSYS3030 Appliance Health & Verification Suite
+============================================================
+
+--- 1. Network prerequisites ---
+  WAN ens18 has 10.20.1.120/23                               [ PASS ]
+  LAN ens19 has 10.101.0.250/24                              [ PASS ]
+
+--- 2. BIND9 DNS ---
+  BIND9 named service active                                 [ PASS ]
+  BIND9 syntax valid (named-checkconf)                       [ PASS ]
+  innovate.lab zone valid                                    [ PASS ]
+  DNS listening on UDP port 53                               [ PASS ]
+  web.innovate.lab resolves to LAN address                   [ PASS ]
+
+--- 3. Kea DHCPv4 ---
+  Kea DHCPv4 service active                                  [ PASS ]
+  Kea syntax valid (run as _kea)                             [ PASS ]
+  DHCP listening on UDP port 67                              [ PASS ]
+
+--- 4. SSH hardening ---
+  SSH service or socket active                               [ PASS ]
+  OpenSSH configuration syntax valid                         [ PASS ]
+  SSH configured for TCP port 2222                           [ PASS ]
+  Root login disabled                                        [ PASS ]
+  Password authentication disabled                           [ PASS ]
+  SSH listening on TCP port 2222                             [ PASS ]
+
+--- 5. UFW firewall and routing ---
+  UFW firewall active                                        [ PASS ]
+  IPv4 forwarding enabled                                    [ PASS ]
+  NAT rule stored in UFW before.rules                        [ PASS ]
+  Active NAT MASQUERADE rule correct                         [ PASS ]
+  UFW permits SSH 2222 inbound                               [ PASS ]
+  UFW permits DNS on LAN                                     [ PASS ]
+  UFW permits DHCP on LAN                                    [ PASS ]
+  UFW allows LAN-to-WAN forwarding                           [ PASS ]
+
+--- 6. Nginx Web Services ---
+  Nginx service active                                       [ PASS ]
+  Nginx configuration syntax valid                           [ PASS ]
+  HTTP listening on TCP port 80                              [ PASS ]
+  HTTPS listening on TCP port 443                            [ PASS ]
+
+--- 7. Storage and Directory Services ---
+  Samba service active                                       [ PASS ]
+  SSSD service active                                        [ PASS ]
+  Samba configuration valid                                  [ PASS ]
+  Samba listening on TCP port 445                            [ PASS ]
+  LDAP user alice resolves                                   [ PASS ]
+  Alice belongs to engineers group                           [ PASS ]
+  Engineering volume mounted                                 [ PASS ]
+  Engineering storage accessible                             [ PASS ]
+  Public volume mounted                                      [ PASS ]
+
+--- 8. Network Observability ---
+  SNMP service active                                        [ PASS ]
+  SNMP listening on UDP port 161                             [ PASS ]
+  Rsyslog service active                                     [ PASS ]
+  Rsyslog configuration valid                                [ PASS ]
+  Rsyslog listening on TCP port 514                          [ PASS ]
+  Rsyslog listening on UDP port 514                          [ PASS ]
+
+--- 9. WireGuard VPN ---
+  WireGuard service active                                   [ PASS ]
+  WireGuard interface available                              [ PASS ]
+  WireGuard server IP configured                             [ PASS ]
+  WireGuard listening on UDP port 51820                      [ PASS ]
+
+--- 10. Additional Appliance Checks ---
+  UFW systemd service active                                 [ PASS ]
+  DNS listening on TCP port 53                               [ PASS ]
+
+============================================================
+  Results: 49 PASS, 0 FAIL
+  All appliance checks passed.

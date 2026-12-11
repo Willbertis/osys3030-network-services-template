@@ -94,6 +94,41 @@ check 'UFW permits DNS on LAN' output_matches '^53([[:space:]]|/).*on ens19[[:sp
 check 'UFW permits DHCP on LAN' output_matches '^67/udp on ens19[[:space:]]+ALLOW' ufw status
 check 'UFW allows LAN-to-WAN forwarding' output_matches '^Anywhere on ens18[[:space:]]+ALLOW FWD[[:space:]]+10[.]101[.]0[.]0/24 on ens19' ufw status
 
+printf '\n--- 6. Nginx Web Services ---\n'
+check 'Nginx service active' systemctl is-active --quiet nginx
+check 'Nginx configuration syntax valid' nginx -t
+check 'HTTP listening on TCP port 80' output_matches ':80[[:space:]]' ss -H -ltn
+check 'HTTPS listening on TCP port 443' output_matches ':443[[:space:]]' ss -H -ltn
+
+printf '\n--- 7. Storage and Directory Services ---\n'
+check 'Samba service active' systemctl is-active --quiet smbd
+check 'SSSD service active' systemctl is-active --quiet sssd
+check 'Samba configuration valid' testparm -s
+check 'Samba listening on TCP port 445' output_matches ':445[[:space:]]' ss -H -ltn
+check 'LDAP user alice resolves' getent passwd alice
+check 'Alice belongs to engineers group' output_matches '(^|[[:space:]])engineers([[:space:]]|$)' id -nG alice
+check 'Engineering volume mounted' mountpoint -q /srv/storage/engineering
+check 'Engineering storage accessible' df -h /srv/storage/engineering
+check 'Public volume mounted' mountpoint -q /srv/storage/public
+
+printf '\n--- 8. Network Observability ---\n'
+check 'SNMP service active' systemctl is-active --quiet snmpd
+check 'SNMP listening on UDP port 161' output_matches ':161[[:space:]]' ss -H -lun
+check 'Rsyslog service active' systemctl is-active --quiet rsyslog
+check 'Rsyslog configuration valid' rsyslogd -N1
+check 'Rsyslog listening on TCP port 514' output_matches ':514[[:space:]]' ss -H -ltn
+check 'Rsyslog listening on UDP port 514' output_matches ':514[[:space:]]' ss -H -lun
+
+printf '\n--- 9. WireGuard VPN ---\n'
+check 'WireGuard service active' systemctl is-active --quiet wg-quick@wg0
+check 'WireGuard interface available' ip link show wg0
+check 'WireGuard server IP configured' output_matches 'inet 10[.]100[.]0[.]1/24' ip -o -4 addr show dev wg0
+check 'WireGuard listening on UDP port 51820' output_matches ':51820[[:space:]]' ss -H -lun
+
+printf '\n--- 10. Additional Appliance Checks ---\n'
+check 'UFW systemd service active' systemctl is-active --quiet ufw
+check 'DNS listening on TCP port 53' output_matches ':53[[:space:]]' ss -H -ltn
+
 printf '\n============================================================\n'
 printf '  Results: %d PASS, %d FAIL\n' "$PASS_COUNT" "$FAIL_COUNT"
 if (( FAIL_COUNT == 0 )); then
